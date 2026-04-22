@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Радар комплиментов · Магия геолокации</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 30% 10%, #FFF0F5, #FFE4EC);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* воздушные сердечки */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 1.6rem;
+            opacity: 0.2;
+            animation: floatHeart 14s infinite ease-in-out;
+            color: #FF9FAC;
+            user-select: none;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.25;
+            }
+            85% {
+                opacity: 0.25;
+            }
+            100% {
+                transform: translateY(-20vh) rotate(12deg);
+                opacity: 0;
+            }
+        }
+
+        /* главная карта в стиле iOS */
+        .radar-card {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            max-width: 580px;
+            background: rgba(255, 248, 250, 0.8);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 56px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2), 0 0 0 0.6px rgba(255, 255, 255, 0.7) inset;
+            padding: 28px 26px 38px;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        /* шапка */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .radar-badge {
+            background: rgba(255, 140, 160, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(8px);
+            padding: 10px 20px;
+            border-radius: 80px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .radar-badge span:first-child {
+            font-size: 32px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+        .radar-badge span:last-child {
+            font-weight: 590;
+            font-size: 18px;
+            letter-spacing: -0.3px;
+            color: #B3425B;
+        }
+        h1 {
+            font-size: 34px;
+            font-weight: 640;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #DD5A78, #A1334C);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 4px;
+        }
+        .subhead {
+            font-size: 15px;
+            font-weight: 500;
+            color: #AA6F7C;
+            background: rgba(255,240,245,0.7);
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+
+        /* контентная зона */
+        .compliment-area {
+            background: rgba(255, 235, 240, 0.5);
+            border-radius: 48px;
+            padding: 28px 20px;
+            margin: 20px 0 22px;
+            text-align: center;
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,240,0.6);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.02);
+        }
+        .location-status {
+            font-size: 13px;
+            font-weight: 500;
+            color: #D16F86;
+            background: rgba(255,255,245,0.8);
+            display: inline-block;
+            padding: 5px 16px;
+            border-radius: 30px;
+            margin-bottom: 18px;
+            letter-spacing: 0.2px;
+        }
+        .compliment-text {
+            font-size: 24px;
+            font-weight: 560;
+            line-height: 1.35;
+            color: #3E2A2F;
+            background: rgba(255,255,250,0.5);
+            padding: 16px 8px;
+            border-radius: 48px;
+            font-style: normal;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+        }
+        .emoji-big {
+            font-size: 48px;
+            margin-bottom: 12px;
+            display: block;
+        }
+        /* кнопки iOS стиль */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .ios-btn {
+            background: rgba(255, 245, 250, 0.9);
+            border: none;
+            padding: 12px 22px;
+            border-radius: 60px;
+            font-weight: 590;
+            font-size: 16px;
+            font-family: inherit;
+            color: #D25A77;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05), 0 0 0 0.5px rgba(255,255,255,0.8) inset;
+            transition: 0.2s;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .ios-btn:active {
+            transform: scale(0.96);
+            background: rgba(255, 220, 230, 0.95);
+        }
+        .primary-btn {
+            background: #FFE2EA;
+            color: #C13D5C;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(193,61,92,0.15);
+        }
+        .danger-btn {
+            background: rgba(255, 230, 230, 0.8);
+            color: #B65B70;
+        }
+        hr {
+            margin: 20px 0 12px;
+            border: none;
+            height: 1px;
+            background: rgba(255, 180, 190, 0.5);
+        }
+        .info-tag {
+            font-size: 12px;
+            color: #B27A89;
+            text-align: center;
+            margin-top: 18px;
+            background: rgba(255,255,245,0.5);
+            width: fit-content;
+            padding: 5px 15px;
+            border-radius: 60px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .distance-badge {
+            font-size: 12px;
+            background: rgba(245, 225, 230, 0.7);
+            padding: 6px 12px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-top: 12px;
+            color: #B1566E;
+        }
+        footer {
+            font-size: 11px;
+            text-align: center;
+            margin-top: 22px;
+            color: #C98598;
+        }
+        @media (max-width: 500px) {
+            .radar-card { padding: 22px 18px 32px; }
+            .compliment-text { font-size: 20px; }
+            .ios-btn { padding: 9px 16px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="floating-hearts" id="heartsContainer"></div>
+
+<div class="radar-card" id="radarApp">
+    <div class="header">
+        <div class="radar-badge">
+            <span>📡💗</span>
+            <span>радар комплиментов</span>
+        </div>
+        <h1>Слышу твоё сердце</h1>
+        <div class="subhead">гео‑поддержка 24/7</div>
+    </div>
+
+    <div class="compliment-area" id="complimentBlock">
+        <div class="location-status" id="locationStatus">📍 определяем местоположение...</div>
+        <div id="complimentContent">
+            <span class="emoji-big">✨</span>
+            <div class="compliment-text" id="complimentMsg">Загружаем магию...</div>
+        </div>
+        <div id="extraDistance" class="distance-badge" style="display: none;"></div>
+    </div>
+
+    <div class="button-group" id="setupButtons">
+        <button class="ios-btn" id="setHomeBtn">🏠 Установить как ДОМ</button>
+        <button class="ios-btn primary-btn" id="setWorkBtn">💼 Установить как РАБОТА / УЧЁБА</button>
+    </div>
+    <div class="button-group" id="actionButtons" style="display: none;">
+        <button class="ios-btn" id="refreshLocationBtn">🔄 Обновить по геолокации</button>
+        <button class="ios-btn danger-btn" id="resetBtn">🗑️ Сбросить радар</button>
+    </div>
+    <hr>
+    <div class="info-tag" id="infoMsg">
+        💡 Нажми на кнопку дома или работы, чтобы обучить радар. После сохранения — сайт сам почувствует, где ты!
+    </div>
+    <footer>твоя геолокация живёт только в этом браузере 🌙</footer>
+</div>
+
+<script>
+    // ---------- Хранилище ----------
+    let homeCoords = null;   // { lat, lon }
+    let workCoords = null;   // { lat, lon }
+    let currentPosition = null;
+    let currentMode = null;   // 'home', 'work', 'unknown'
+
+    // DOM элементы
+    const locationStatusDiv = document.getElementById('locationStatus');
+    const complimentMsgDiv = document.getElementById('complimentMsg');
+    const extraDistanceSpan = document.getElementById('extraDistance');
+    const complimentEmojiSpan = document.querySelector('#complimentContent .emoji-big');
+    const setupDiv = document.getElementById('setupButtons');
+    const actionDiv = document.getElementById('actionButtons');
+    const infoMsgSpan = document.getElementById('infoMsg');
+
+    // ------ Романтичные комплименты (дома vs работа/учеба) ------
+    const homeCompliments = [
+        "✨ Домашний радар: ты — самое уютное место во Вселенной. Отдыхай, я рядом мысленно. ✨",
+        "🏡 В этих стенах живёт твоя нежность. Дом там, где ты. Пусть силы возвращаются 🌙",
+        "🕯️ Домашний свет внутри тебя. Сегодня можно быть мягкой, как плед. Ты справляешься!",
+        "🍵 Твоё присутствие делает дом магическим. Позволь себе ничего не делать — ты заслужила.",
+        "💖 Сердце дома бьётся в ритме твоего спокойствия. Люблю тебя даже в тишине."
+    ];
+    const workCompliments = [
+        "⚡ На работе/учебе ты — настоящий двигатель прогресса! Твоя сосредоточенность прекрасна.",
+        "📚 Даже среди задач ты сияешь как звезда. Помни: я восхищаюсь твоей силой воли ✨",
+        "💪 Каждый твой шаг — вклад в большое дело. Ты невероятно талантлива, не сомневайся!",
+        "🎯 Радар поймал: здесь ты создаёшь будущее. Делай перерывы и дыши, моя героиня 💼",
+        "🌟 Учёба/работа не затмят твой свет. Ты умна, красива и бесценна. Горжусь!"
+    ];
+    const defaultCompliment = "🌷 Где бы ты ни была — ты моё вдохновение. Сохрани дом или работу, и радар будет точнее! 🌷";
+
+    // функция случайного комплимента из массива
+    function getRandomCompliment(arr) {
+        if (!arr || arr.length === 0) return defaultCompliment;
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // обновить UI комплиментом
+    function updateComplimentDisplay(mode, distanceInfo = '') {
+        let text = '';
+        let emoji = '🌸';
+        if (mode === 'home') {
+            text = getRandomCompliment(homeCompliments);
+            emoji = '🏡💗';
+            locationStatusDiv.innerHTML = '📍 РАДАР: ТЫ ДОМА 🏠';
+        } else if (mode === 'work') {
+            text = getRandomCompliment(workCompliments);
+            emoji = '🌟💼';
+            locationStatusDiv.innerHTML = '📍 РАДАР: ТЫ НА РАБОТЕ / УЧЁБЕ 📚';
+        } else {
+            text = defaultCompliment;
+            emoji = '💫🧭';
+            locationStatusDiv.innerHTML = '📍 НЕОПРЕДЕЛЁННАЯ ЛОКАЦИЯ';
+        }
+        complimentMsgDiv.innerText = text;
+        complimentEmojiSpan.innerText = emoji;
+        if (distanceInfo) {
+            extraDistanceSpan.style.display = 'inline-block';
+            extraDistanceSpan.innerText = distanceInfo;
+        } else {
+            extraDistanceSpan.style.display = 'none';
+        }
+    }
+
+    // формула гаверсинуса (расстояние в метрах)
+    function getDistanceFromLatLonInMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000; // метры
+        const dLat = deg2rad(lat2 - lat1);
+        const dLon = deg2rad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    }
+    function deg2rad(deg) { return deg * (Math.PI / 180); }
+
+    // загрузить сохранённые координаты из localStorage
+    function loadStoredCoords() {
+        const storedHome = localStorage.getItem('radar_home');
+        const storedWork = localStorage.getItem('radar_work');
+        if (storedHome) {
+            try {
+                homeCoords = JSON.parse(storedHome);
+            } catch(e) { homeCoords = null; }
+        }
+        if (storedWork) {
+            try {
+                workCoords = JSON.parse(storedWork);
+            } catch(e) { workCoords = null; }
+        }
+        updateButtonsVisibility();
+    }
+
+    // сохранить дом / работу
+    function saveHomeCoords(lat, lon) {
+        homeCoords = { lat, lon };
+        localStorage.setItem('radar_home', JSON.stringify(homeCoords));
+        updateButtonsVisibility();
+        showTemporaryInfo('🏠 Дом сохранён! Радар запомнил это место 💖');
+        if (currentPosition) compareAndShow();
+    }
+    function saveWorkCoords(lat, lon) {
+        workCoords = { lat, lon };
+        localStorage.setItem('radar_work', JSON.stringify(workCoords));
+        updateButtonsVisibility();
+        showTemporaryInfo('💼 Работа/учёба сохранены! Теперь радар чувствует твои будни ✨');
+        if (currentPosition) compareAndShow();
+    }
+
+    function resetAll() {
+        localStorage.removeItem('radar_home');
+        localStorage.removeItem('radar_work');
+        homeCoords = null;
+        workCoords = null;
+        currentMode = null;
+        updateButtonsVisibility();
+        updateComplimentDisplay(null);
+        locationStatusDiv.innerHTML = '📍 радар ждёт калибровки';
+        infoMsgSpan.innerHTML = '💡 Нажми "Установить как ДОМ", когда находишься дома, и "Работа/Учёба" — на учёбе или работе. Магия начнётся!';
+        showTemporaryInfo('🗑️ Все настройки сброшены. Обучи радар заново ♡');
+        if (currentPosition) compareAndShow(); // попробует но без точек покажет default
+    }
+
+    function updateButtonsVisibility() {
+        const hasAny = (homeCoords !== null || workCoords !== null);
+        if (hasAny) {
+            setupDiv.style.display = 'none';
+            actionDiv.style.display = 'flex';
+        } else {
+            setupDiv.style.display = 'flex';
+            actionDiv.style.display = 'none';
+        }
+    }
+
+    function showTemporaryInfo(msg, duration = 3000) {
+        const original = infoMsgSpan.innerHTML;
+        infoMsgSpan.innerHTML = `✨ ${msg} ✨`;
+        setTimeout(() => {
+            if (infoMsgSpan) infoMsgSpan.innerHTML = original;
+        }, duration);
+    }
+
+    // сравнить текущие координаты с домом и работой, установить режим
+    function compareAndShow() {
+        if (!currentPosition) {
+            updateComplimentDisplay(null);
+            return;
+        }
+        const thresholdMeters = 180; // 180 метров — чуткий радиус (милый)
+        let distanceHome = null;
+        let distanceWork = null;
+        let mode = null;
+        let distText = '';
+
+        if (homeCoords) {
+            distanceHome = getDistanceFromLatLonInMeters(currentPosition.lat, currentPosition.lon, homeCoords.lat, homeCoords.lon);
+        }
+        if (workCoords) {
+            distanceWork = getDistanceFromLatLonInMeters(currentPosition.lat, currentPosition.lon, workCoords.lat, workCoords.lon);
+        }
+
+        if (homeCoords && distanceHome <= thresholdMeters) {
+            mode = 'home';
+            distText = `🏡 до дома ~ ${Math.round(distanceHome)} м — ты в своей уютной зоне`;
+        }
+        else if (workCoords && distanceWork <= thresholdMeters) {
+            mode = 'work';
+            distText = `💼 до работы/учёбы ~ ${Math.round(distanceWork)} м — твой рабочий фокус`;
+        }
+        else {
+            mode = null;
+            if (homeCoords || workCoords) {
+                let nearest = '';
+                if (homeCoords && distanceHome !== null) nearest += `дом: ${Math.round(distanceHome)}м `;
+                if (workCoords && distanceWork !== null) nearest += `работа: ${Math.round(distanceWork)}м`;
+                distText = `📍 Рядом нет сохранённых мест (${nearest.trim()}). Обнови или сдвинься ближе.`;
+            } else {
+                distText = '✨ Установи дом и работу, чтобы радар узнавал твои места.';
+            }
+        }
+        currentMode = mode;
+        updateComplimentDisplay(mode, distText);
+    }
+
+    // получить текущую позицию
+    function getCurrentLocation() {
+        if (!navigator.geolocation) {
+            locationStatusDiv.innerHTML = '⚠️ Геолокация не поддерживается браузером';
+            updateComplimentDisplay(null);
+            return Promise.reject('no geolocation');
+        }
+        locationStatusDiv.innerHTML = '🔄 Радар сканирует местность...';
+        return new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const coords = {
+                        lat: position.coords.latitude,
+                        lon: position.coords.longitude,
+                        accuracy: position.coords.accuracy
+                    };
+                    currentPosition = coords;
+                    locationStatusDiv.innerHTML = '📍 Местоположение получено';
+                    resolve(coords);
+                    compareAndShow();
+                },
+                (error) => {
+                    console.warn(error);
+                    let errMsg = '';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED: errMsg = '🔒 Доступ запрещён. Разреши геолокацию для магии.'; break;
+                        case error.POSITION_UNAVAILABLE: errMsg = '📡 Позиция недоступна.'; break;
+                        case error.TIMEOUT: errMsg = '⏱️ Таймаут. Попробуй ещё раз.'; break;
+                        default: errMsg = '❌ Ошибка геолокации.';
+                    }
+                    locationStatusDiv.innerHTML = errMsg;
+                    reject(error);
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+            );
+        });
+    }
+
+    // установить дом по текущей позиции
+    async function setHomeFromLocation() {
+        try {
+            const pos = await getCurrentLocation();
+            saveHomeCoords(pos.lat, pos.lon);
+        } catch(e) {
+            showTemporaryInfo('Не удалось определить координаты для дома. Проверь разрешения', 2500);
+        }
+    }
+    async function setWorkFromLocation() {
+        try {
+            const pos = await getCurrentLocation();
+            saveWorkCoords(pos.lat, pos.lon);
+        } catch(e) {
+            showTemporaryInfo('Не удалось определить координаты для работы/учебы', 2500);
+        }
+    }
+    async function refreshLocationAndCompare() {
+        await getCurrentLocation();
+    }
+
+    // ------ создание плавающих сердечек ------
+    function createFloatingHearts() {
+        const container = document.getElementById('heartsContainer');
+        const heartSymbols = ['❤️', '💖', '💗', '🌸', '✨', '💕', '💓', '🌹', '💘'];
+        for (let i = 0; i < 35; i++) {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            const size = 18 + Math.random() * 28;
+            heart.style.fontSize = size + 'px';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 15 + 's';
+            heart.style.animationDuration = 8 + Math.random() * 12 + 's';
+            heart.style.opacity = 0.15 + Math.random() * 0.2;
+            container.appendChild(heart);
+        }
+    }
+
+    // инициализация событий и загрузка
+    function init() {
+        createFloatingHearts();
+        loadStoredCoords();
+
+        document.getElementById('setHomeBtn').addEventListener('click', setHomeFromLocation);
+        document.getElementById('setWorkBtn').addEventListener('click', setWorkFromLocation);
+        document.getElementById('refreshLocationBtn').addEventListener('click', refreshLocationAndCompare);
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            resetAll();
+            if (currentPosition) compareAndShow(); else updateComplimentDisplay(null);
+        });
+
+        // при старте, если уже были сохранены точки, попросим геолокацию для магии
+        if (homeCoords !== null || workCoords !== null) {
+            getCurrentLocation().catch(() => {
+                updateComplimentDisplay(null, '🌙 Включи геолокацию, чтобы я знал, где ты сейчас.');
+            });
+        } else {
+            locationStatusDiv.innerHTML = '🏷️ Добавь дом и работу через кнопки ниже';
+            updateComplimentDisplay(null, '💖 Нажми на иконку дома, когда будешь дома. Потом на работу — в университете/офисе. Радар начнёт чувствовать!');
+        }
+    }
+
+    init();
+</script>
+</body>
+</html>
